@@ -1,0 +1,268 @@
+// Topics, talk structures and word suggestions.
+// Each topic is [text, structure, word theme]. Add your own lines freely.
+
+export const CATEGORIES = {
+  everyday: "Everyday life & stories",
+  opinions: "Opinions",
+  explain: "Explain it simply",
+  social: "Social situations",
+  work: "Work & school",
+  fun: "Fun & weird",
+};
+
+const T = {
+  everyday: [
+    ["Tell the story of a small thing that made your week better.", "story", "feelings"],
+    ["Describe a meal you still think about.", "describe", "food"],
+    ["Talk about a time you got completely lost.", "story", "travel"],
+    ["Describe your morning, from waking up to leaving the house.", "sequence", "home"],
+    ["Tell the story behind something you own and would never throw away.", "story", "memory"],
+    ["Talk about a neighbour, past or present, you remember well.", "describe", "people"],
+    ["Describe the best walk near where you live.", "describe", "travel"],
+    ["Tell a story about a plan that went wrong.", "story", "change"],
+    ["Talk about a habit you picked up from your family.", "story", "memory"],
+    ["Describe a place you went to often as a child.", "describe", "memory"],
+    ["Tell the story of a purchase you regret.", "story", "money"],
+    ["Talk about the last thing that made you laugh out loud.", "story", "humour"],
+    ["Describe your ideal slow Sunday.", "sequence", "home"],
+    ["Tell the story of how you met a close friend.", "story", "people"],
+    ["Talk about a skill you taught yourself.", "story", "learning"],
+    ["Describe a time a stranger was kind to you.", "story", "people"],
+    ["Talk about a journey you make often and what you notice on the way.", "describe", "travel"],
+    ["Tell the story of a celebration you remember well.", "story", "feelings"],
+    ["Describe something you fixed, or tried to fix.", "story", "work"],
+    ["Talk about a day when the weather changed everything.", "story", "change"],
+    ["Describe a tradition you would like to keep.", "describe", "memory"],
+    ["Tell the story of a time you changed your mind.", "story", "change"],
+    ["Talk about your relationship with your phone.", "describe", "tech"],
+    ["Describe a smell or sound that takes you back in time.", "describe", "memory"],
+    ["Tell the story of a time you were nervous and did it anyway.", "story", "feelings"],
+    ["Talk about what you cook when you have no energy.", "describe", "food"],
+    ["Describe the last film, show or book that stayed with you.", "describe", "feelings"],
+    ["Tell the story of a surprise, good or bad.", "story", "feelings"],
+  ],
+  opinions: [
+    ["Is it better to be early or exactly on time?", "opinion", "persuasion"],
+    ["Should every student learn to cook at school?", "opinion", "learning"],
+    ["Is working from home good for people?", "opinion", "work"],
+    ["Should phones be banned at the dinner table?", "opinion", "tech"],
+    ["Is it better to live in a city or a small town?", "compare", "home"],
+    ["Do we rely too much on online reviews?", "opinion", "tech"],
+    ["Should shops close one day a week?", "opinion", "change"],
+    ["Is it ever right to tell a white lie?", "opinion", "people"],
+    ["Is it better to have a few close friends or many casual ones?", "compare", "people"],
+    ["Should public transport be free?", "opinion", "money"],
+    ["Do birthdays still matter once you are an adult?", "opinion", "feelings"],
+    ["Is competition good for children?", "opinion", "learning"],
+    ["Would a four-day work week help or hurt?", "opinion", "work"],
+    ["Is it better to plan a trip in detail or make it up as you go?", "compare", "travel"],
+    ["Should people give up social media for one month a year?", "opinion", "tech"],
+    ["Is handwriting still worth teaching?", "opinion", "learning"],
+    ["Does money change people?", "opinion", "money"],
+    ["Is tipping a good system?", "opinion", "money"],
+    ["Should you always finish a book you started?", "opinion", "persuasion"],
+    ["Are pets better company than people?", "opinion", "humour"],
+    ["Is it better to rent or to own a home?", "compare", "money"],
+    ["Should we talk openly about how much we earn?", "opinion", "money"],
+    ["What is one rule everyone should follow in public places?", "opinion", "people"],
+    ["Is being busy a good sign?", "opinion", "work"],
+    ["Are remakes of old films a waste of time?", "opinion", "persuasion"],
+    ["Which matters more: talent or practice?", "compare", "learning"],
+    ["Should cities remove cars from their centres?", "opinion", "change"],
+    ["What is one popular thing you think is overrated?", "opinion", "persuasion"],
+  ],
+  explain: [
+    ["Explain how to make your favourite hot drink to someone who has never had one.", "sequence", "food"],
+    ["Explain the internet to someone from the year 1900.", "explain", "tech"],
+    ["Explain why we have seasons.", "explain", "explaining"],
+    ["Explain how to ride a bicycle using only words.", "sequence", "learning"],
+    ["Explain what a budget is to a ten-year-old.", "explain", "money"],
+    ["Explain the rules of a game or sport you know.", "sequence", "explaining"],
+    ["Explain how bread rises.", "explain", "food"],
+    ["Explain what inflation means using a loaf of bread.", "explain", "money"],
+    ["Explain your job or your studies to a grandparent.", "explain", "work"],
+    ["Explain why sleep matters.", "explain", "explaining"],
+    ["Explain how a password keeps something safe.", "explain", "tech"],
+    ["Explain how to pack a suitcase well.", "sequence", "travel"],
+    ["Explain why the sky is blue, as simply as you can.", "explain", "explaining"],
+    ["Explain what makes a joke funny.", "explain", "humour"],
+    ["Explain how a bank makes money.", "explain", "money"],
+    ["Explain how to apologise properly.", "sequence", "conflict"],
+    ["Explain how recycling works where you live.", "explain", "home"],
+    ["Explain what artificial intelligence is to someone who has never used it.", "explain", "tech"],
+    ["Explain how to calm down when you are stressed.", "sequence", "feelings"],
+    ["Explain how an election works.", "explain", "explaining"],
+    ["Explain how to choose ripe fruit.", "sequence", "food"],
+    ["Explain why people yawn, or your best guess.", "explain", "explaining"],
+    ["Explain how to start exercising from zero.", "sequence", "change"],
+    ["Explain a word from your language or your field that is hard to translate.", "explain", "learning"],
+    ["Explain how a plane stays in the air.", "explain", "explaining"],
+    ["Explain how to read a map without a phone.", "sequence", "travel"],
+    ["Explain what a good friend does.", "explain", "people"],
+    ["Explain how to learn something quickly.", "sequence", "learning"],
+  ],
+  social: [
+    ["Introduce yourself to a group of people you have just met.", "intro", "people"],
+    ["Give a short toast at a friend's birthday.", "toast", "feelings"],
+    ["Politely say no to an invitation without making up an excuse.", "request", "conflict"],
+    ["Ask a neighbour to keep the noise down, kindly.", "request", "conflict"],
+    ["Catch up with a friend you have not seen for two years.", "sequence", "change"],
+    ["Comfort a friend who has had a terrible week.", "request", "feelings"],
+    ["Recommend a restaurant and convince a friend to go.", "opinion", "food"],
+    ["Send food back at a restaurant without being rude.", "request", "food"],
+    ["Thank someone who helped you, and be specific.", "toast", "people"],
+    ["Apologise to a friend for forgetting something important.", "request", "conflict"],
+    ["Keep a conversation going with someone at a party. Say your side out loud.", "intro", "people"],
+    ["Ask to join a group that is already talking, then add something.", "intro", "people"],
+    ["Tell a friend their joke hurt your feelings.", "request", "conflict"],
+    ["Persuade your friends to try your holiday idea.", "opinion", "travel"],
+    ["Give someone honest feedback on a haircut they are unsure about.", "request", "humour"],
+    ["Return a faulty product and explain the problem clearly.", "request", "money"],
+    ["Introduce two friends who have never met.", "intro", "people"],
+    ["Say goodbye to someone who is moving far away.", "toast", "feelings"],
+    ["Ask a friend to pay back money they borrowed.", "request", "money"],
+    ["Tell a host how much you enjoyed the evening.", "toast", "feelings"],
+    ["Disagree with a friend about a film, and stay friendly.", "opinion", "conflict"],
+    ["Ask for directions, then repeat them back in your own words.", "sequence", "travel"],
+    ["Describe what is wrong to a doctor in a clear, calm way.", "request", "explaining"],
+    ["Invite a new colleague or classmate to lunch.", "intro", "people"],
+    ["Give a one-minute speech at a family dinner.", "toast", "memory"],
+    ["Explain to a flatmate why the kitchen needs new rules.", "request", "home"],
+    ["Give advice to a friend who cannot make a decision.", "compare", "change"],
+    ["Leave a clear, friendly voice message changing a plan.", "request", "change"],
+  ],
+  work: [
+    ["Answer: tell me about yourself.", "intro", "work"],
+    ["Describe a problem you solved and how you did it.", "result", "work"],
+    ["Give a quick update on something you are working on.", "result", "work"],
+    ["Ask your manager or teacher for more time on a deadline.", "request", "work"],
+    ["Describe a mistake you made and what you learned.", "result", "learning"],
+    ["Pitch an idea that would save everyone time.", "opinion", "persuasion"],
+    ["Explain why you would be good at a job you want.", "opinion", "persuasion"],
+    ["Give a colleague or classmate useful feedback on their work.", "request", "conflict"],
+    ["Open a meeting and explain what it needs to decide.", "intro", "work"],
+    ["Disagree with a plan and offer a better one.", "opinion", "conflict"],
+    ["Describe a time you worked with someone difficult.", "result", "conflict"],
+    ["Present one interesting fact from your field to beginners.", "explain", "explaining"],
+    ["Ask for a pay rise, or for more responsibility.", "opinion", "money"],
+    ["Explain what a good teacher or manager does differently.", "explain", "people"],
+    ["Summarise something you read or watched recently in plain words.", "explain", "explaining"],
+    ["Describe how you organise a busy week.", "sequence", "work"],
+    ["Welcome a new person to your team or class.", "intro", "people"],
+    ["Convince a group to choose the simpler option.", "opinion", "persuasion"],
+    ["Describe a project you are proud of.", "result", "work"],
+    ["Explain a delay to a customer or a teacher honestly.", "request", "work"],
+    ["Answer: where do you see yourself in five years?", "sequence", "change"],
+    ["Say what you would change about how your school or workplace runs.", "opinion", "change"],
+    ["Describe a tool or app you rely on, and why.", "describe", "tech"],
+    ["Thank your team at the end of a hard month.", "toast", "work"],
+    ["Answer: what is your biggest weakness?", "result", "learning"],
+    ["Explain how you make a hard decision.", "sequence", "persuasion"],
+    ["Teach a shortcut or trick that makes your work easier.", "sequence", "learning"],
+    ["Answer a question you do not know the answer to, honestly and calmly.", "request", "explaining"],
+  ],
+  fun: [
+    ["Convince me that your least favourite food is delicious.", "opinion", "food"],
+    ["You are a tour guide in your own kitchen. Begin the tour.", "sequence", "home"],
+    ["Which animal would make the best prime minister?", "opinion", "humour"],
+    ["Describe a normal day from the point of view of your shoes.", "story", "humour"],
+    ["You can add one new day to the week. What happens on it?", "imagine", "change"],
+    ["Sell me an ordinary spoon as if it were a luxury item.", "opinion", "persuasion"],
+    ["Invent a holiday and explain how people celebrate it.", "imagine", "food"],
+    ["You wake up and can speak to birds. What do you ask first?", "imagine", "humour"],
+    ["Describe the worst possible superpower.", "imagine", "humour"],
+    ["Give a dramatic weather report for the inside of your fridge.", "describe", "food"],
+    ["Aliens ask you to explain queues. Go.", "explain", "explaining"],
+    ["Plan the perfect heist of a biscuit tin.", "sequence", "food"],
+    ["Defend a villain from a story you know.", "opinion", "conflict"],
+    ["You have to live in one film for a week. Which one?", "imagine", "travel"],
+    ["Describe a museum about your life.", "describe", "memory"],
+    ["Invent a sport that can be played in a lift.", "imagine", "humour"],
+    ["Your pet, or an imaginary one, has written you a complaint. Read it out.", "request", "conflict"],
+    ["Which historical figure would be the worst flatmate?", "opinion", "home"],
+    ["Give a wedding speech for two pieces of furniture.", "toast", "humour"],
+    ["You can only eat one colour of food. Which colour, and why?", "opinion", "food"],
+    ["Explain why you are late, using the least believable excuse.", "story", "humour"],
+    ["You run a hotel for ghosts. Describe the service.", "imagine", "travel"],
+    ["Review today as if it were a restaurant.", "describe", "food"],
+    ["Invent a useless machine and tell us how it works.", "explain", "tech"],
+    ["Would you rather have a pause button or a rewind button for life?", "compare", "change"],
+    ["Describe a colour to someone who has never seen it.", "describe", "explaining"],
+    ["Give a motivational talk to a houseplant.", "toast", "feelings"],
+    ["You find a door in your home that was not there yesterday. What next?", "story", "home"],
+  ],
+};
+
+export const TOPICS = Object.entries(T).flatMap(([category, list]) =>
+  list.map(([text, structure, theme], i) => ({ id: `${category}-${i}`, category, text, structure, theme })));
+
+// Three or four short steps that fit the kind of talk.
+export const STRUCTURES = {
+  story: ["Set the scene: who, where, when", "What happened, and the turning point", "How it ended", "What you took from it"],
+  describe: ["Name it in one sentence", "Pick two details we can see, hear or taste", "Say why it matters to you"],
+  sequence: ["Say where we are heading", "First, next, then: one step at a time", "Finish with the result or one tip"],
+  opinion: ["Your answer in one sentence", "Your best reason", "A real example", "Your answer again, in new words"],
+  compare: ["What the choice is", "The best thing about each side", "Which one you pick, and why"],
+  explain: ["What it is, in one plain sentence", "Compare it to something familiar", "Walk through one example", "Why it matters"],
+  request: ["Start kindly and name the situation", "Say what you need or feel", "Suggest a clear next step"],
+  intro: ["Say hello and who you are, or why we are here", "One detail people will remember", "End with a question or an invitation"],
+  toast: ["Say who or what this is for", "One specific moment or quality", "What it means to you", "A warm last line"],
+  result: ["The situation, briefly", "What you did", "What changed because of it", "What you would do next time"],
+  imagine: ["Your idea in one sentence", "How it would actually work", "The best or strangest moment"],
+};
+
+// [stronger word, what it can replace]. Chosen to sound natural out loud.
+const WORDS = {
+  feelings: [["relieved", "really happy it's over"], ["overwhelmed", "very stressed"], ["grateful", "really thankful"], ["thrilled", "very happy"], ["uneasy", "a bit worried"], ["proud", "feeling good about it"], ["touched", "it made me feel nice"], ["reassured", "feeling better about it"], ["eager", "really wanting to"]],
+  food: [["crisp", "nice and crunchy"], ["rich", "very tasty"], ["fragrant", "smells good"], ["simmer", "cook slowly"], ["tender", "really soft"], ["craving", "really wanting"], ["leftovers", "old food"], ["savour", "really enjoy"], ["bland", "not very tasty"]],
+  travel: [["wander", "walk around"], ["remote", "really far away"], ["detour", "different way"], ["bustling", "very busy"], ["scenic", "really pretty"], ["stumble across", "find by accident"], ["landmark", "famous thing"], ["unfamiliar", "new and strange"], ["head back", "go back"]],
+  memory: [["vivid", "very clear"], ["cherish", "really love"], ["remind", "make me think of"], ["familiar", "something I know"], ["nostalgic", "missing the old days"], ["treasure", "really like"], ["hand down", "give to the next person"], ["ritual", "thing we always do"], ["fade", "slowly go away"]],
+  people: [["generous", "really nice"], ["thoughtful", "very kind"], ["outgoing", "good with people"], ["reliable", "always there"], ["blunt", "very direct"], ["warm", "really friendly"], ["bond", "get along well"], ["curious", "interested in things"], ["considerate", "nice to others"]],
+  change: [["adapt", "get used to it"], ["gradually", "bit by bit"], ["shift", "big change"], ["reconsider", "think about it again"], ["unexpected", "really surprising"], ["turning point", "when it changed"], ["replace", "use instead"], ["settle", "calm down and stay"], ["momentum", "things getting going"]],
+  home: [["cosy", "really nice and warm"], ["tidy", "not messy"], ["cluttered", "full of stuff"], ["spacious", "very big"], ["routine", "things I do every day"], ["unwind", "relax a lot"], ["peaceful", "very quiet"], ["share", "both use"], ["chore", "boring job"]],
+  humour: [["ridiculous", "really silly"], ["absurd", "very weird"], ["awkward", "a bit uncomfortable"], ["mischievous", "bad in a funny way"], ["dramatic", "making a big deal"], ["baffled", "very confused"], ["hilarious", "very funny"], ["chaos", "a big mess"], ["deadpan", "not smiling"]],
+  learning: [["struggle", "find it really hard"], ["improve", "get better"], ["practise", "do it a lot"], ["grasp", "really understand"], ["patient", "able to wait"], ["curious", "wanting to know"], ["figure out", "get the answer"], ["breakthrough", "when I finally got it"], ["persist", "keep going"]],
+  tech: [["convenient", "really easy"], ["distracting", "bad for focus"], ["reliable", "always works"], ["instantly", "really fast"], ["secure", "very safe"], ["outdated", "really old"], ["rely on", "need a lot"], ["seamless", "with no problems"], ["swap", "change one for the other"]],
+  money: [["affordable", "not too expensive"], ["worthwhile", "a good thing to do"], ["overpriced", "costs too much"], ["bargain", "really cheap"], ["afford", "have the money for"], ["fair", "good for everyone"], ["trade-off", "good and bad side"], ["waste", "a bad use"], ["cut back", "spend less"]],
+  persuasion: [["convincing", "a good point"], ["evidence", "things that prove it"], ["drawback", "bad thing about it"], ["worthwhile", "a good thing to do"], ["overlook", "not notice"], ["practical", "easy to actually do"], ["in fairness", "on the other side"], ["essential", "really important"], ["compelling", "really interesting"]],
+  explaining: [["essentially", "what it really means is"], ["for instance", "like"], ["process", "the way it happens"], ["trigger", "make it start"], ["gradually", "slowly over time"], ["component", "one of the things in it"], ["constantly", "all the time"], ["simplify", "make it easier"], ["in other words", "what I mean is"]],
+  conflict: [["frustrating", "really annoying"], ["reasonable", "okay and fair"], ["misunderstanding", "we got it wrong"], ["compromise", "meet in the middle"], ["respect", "think well of"], ["concerned", "a bit worried"], ["appreciate", "really like that"], ["clarify", "make it clear"], ["honest", "not hiding things"]],
+  work: [["priority", "the main thing"], ["deadline", "when it has to be done"], ["tackle", "start working on"], ["efficient", "fast and good"], ["collaborate", "work together"], ["straightforward", "really easy"], ["setback", "bad thing that happened"], ["achieve", "get done"], ["thorough", "very careful"]],
+};
+
+const pickSome = (list, n) => [...list].sort(() => Math.random() - 0.5).slice(0, n);
+export const wordsFor = (topic) => pickSome(WORDS[topic.theme] ?? WORDS.persuasion, 4)
+  .map(([word, instead]) => ({ word, instead }));
+
+// A typed topic has no labels, so guess its shape from the words in it.
+const GUESSES = [
+  [/\b(how to|how do|steps?|recipe|teach|guide)\b/i, "explain", "sequence", "learning"],
+  [/\b(explain|what is|what are|why do|why does|how does)\b/i, "explain", "explain", "explaining"],
+  [/\b( or | vs\.? |versus|better)\b/i, "opinions", "compare", "persuasion"],
+  [/\b(should|opinion|think|agree|best|worst|is it)\b/i, "opinions", "opinion", "persuasion"],
+  [/\b(interview|job|work|meeting|project|boss|manager|team|class|school|exam|presentation)\b/i, "work", "result", "work"],
+  [/\b(toast|speech|wedding|birthday|thank)\b/i, "social", "toast", "feelings"],
+  [/\b(ask|tell|apologi[sz]e|friend|neighbour|neighbor|party|date|sorry)\b/i, "social", "request", "people"],
+  [/\b(trip|travel|holiday|vacation|country|city)\b/i, "everyday", "describe", "travel"],
+  [/\b(food|cook|meal|eat|restaurant)\b/i, "everyday", "describe", "food"],
+  [/\b(time|when|story|day|last|first)\b/i, "everyday", "story", "memory"],
+];
+export function customTopic(text) {
+  const [, category, structure, theme] = GUESSES.find(([re]) => re.test(text)) ?? [0, "everyday", "describe", "persuasion"];
+  return { id: "custom", category, text, structure, theme, custom: true };
+}
+
+/**
+ * Picks an unseen topic. `seen` is a list of topic ids; the updated list is returned with the topic.
+ * When every topic in the chosen group has been seen, that group starts again.
+ */
+export function drawTopic(seen, category = null, avoidId = null) {
+  const pool = TOPICS.filter((t) => !category || t.category === category);
+  let left = pool.filter((t) => !seen.includes(t.id));
+  if (!left.length) {
+    seen = seen.filter((id) => !pool.some((t) => t.id === id));
+    left = pool.filter((t) => t.id !== avoidId);
+  }
+  const topic = left[Math.floor(Math.random() * left.length)];
+  return { topic, seen: [...seen, topic.id] };
+}
