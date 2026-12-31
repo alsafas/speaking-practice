@@ -83,7 +83,8 @@ nav a[aria-current] { color: var(--ink); font-weight: 650; border-color: var(--i
 .home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 4rem; padding-top: clamp(.5rem, 4vh, 2.5rem); }
 @media (min-width: 52rem) { .home { grid-template-columns: 1.25fr 1fr; } }
 /* The solid edge below makes it look raised. Pressing it pushes it down onto that edge. */
-.surprise { font: inherit; font-size: clamp(2.2rem, 6vw, 3.4rem); font-stretch: 75%; font-weight: 750; line-height: 1; cursor: pointer; width: 100%; min-height: clamp(6.5rem, 18vh, 8.5rem); padding: 1rem 1.5rem; margin: 1rem 0 1.5rem; border: 0; border-radius: 18px; background: var(--go); color: var(--on-go); box-shadow: 0 8px 0 var(--go-edge); transition: transform .1s, box-shadow .1s, filter .15s; }
+.surprise { font: inherit; text-align: left; cursor: pointer; width: 100%; min-height: clamp(11rem, 30vh, 15rem); padding: 1.5rem; margin: 1rem 0 .5rem; border: 0; border-radius: 14px; background: var(--go); color: var(--on-go); display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 8px 0 var(--go-edge); transition: transform .1s, box-shadow .1s, filter .15s; }
+.surprise strong { font-size: clamp(3rem, 9vw, 5.6rem); line-height: 1; font-stretch: 75%; font-weight: 750; }
 .surprise:hover { filter: brightness(1.1); }
 .surprise:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--go-edge); }
 .kinds { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
@@ -213,7 +214,8 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
   .top { padding-block: .6rem; }
   h1, .topic-text.small { font-size: 1.7rem; margin-bottom: .5rem; }
   .button.big { font-size: 1.1rem; padding-block: .5rem; }
-  .surprise { min-height: 5.5rem; font-size: 2.4rem; }
+  .surprise { min-height: 8rem; padding: 1rem 1.25rem; }
+  .surprise strong { font-size: 2.6rem; }
   .stage { padding: 0 0 4rem; }
   .stage .status { margin: 0; }
   .stage .timer { font-size: 32vh; margin: .8rem 0; }
