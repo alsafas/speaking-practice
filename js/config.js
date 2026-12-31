@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS = {
   minutes: 2,
   prep: 15,
   video: false,
+  theme: "light", // or "dark"
   autoClips: true,
   fillers: DEFAULT_FILLERS,
 };

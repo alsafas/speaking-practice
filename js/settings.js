@@ -10,6 +10,7 @@ const RESEARCH = [
 ];
 
 export async function showSettings() {
+  window.applyTheme(); // an imported backup may have changed it
   const { usage, quota } = await storageSpace(), talks = (await listSessions()).length, s = getSettings();
   const list = h("ul", { class: "removable" }), status = h("p", { role: "status", class: "muted" });
   const draw = () => {

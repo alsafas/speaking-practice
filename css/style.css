@@ -2,15 +2,15 @@
    One typeface, Archivo, which can be squeezed or stretched. Headings are narrow. An "um" is wide. */
 @font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #e3e4f7; --card: #fbfbff; --ink: #1b1c3d; --soft: #4a4c78; --line: #b4b7de;
-  --go: #4a4fa6; --on-go: #ffffff; --talk: #4a4f94; --um: #f4b93a; --on-um: #1b1c3d; --danger: #a8301b;
+  --go: #4a4fa6; --go-edge: #30346f; --on-go: #ffffff; --talk: #4a4f94; --um: #f4b93a; --on-um: #1b1c3d; --danger: #a8301b;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #15162c; --card: #202242; --ink: #e9e9fb; --soft: #b0b3da; --line: #3f4273;
-    --go: #aab0f2; --on-go: #14152c; --talk: #666bad; --danger: #ff9b85;
-  }
+/* Dark colours, used only when chosen with the button at the top right (js/theme.js) */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15162c; --card: #202242; --ink: #e9e9fb; --soft: #b0b3da; --line: #3f4273;
+  --go: #aab0f2; --go-edge: #6f75c4; --on-go: #14152c; --talk: #666bad; --danger: #ff9b85;
 }
 /* While you speak the whole screen is the timing card, so you can see it without reading the clock. */
 [data-cue] { color-scheme: light; --ink: #1b1c3d; --soft: #1b1c3d; --line: rgb(27 28 61 / .35); --card: transparent; --go: #1b1c3d; --on-go: #ffffff; }
@@ -39,7 +39,12 @@ main:focus-visible { outline: none; }
 .brand { font-weight: 800; font-size: 1.6rem; line-height: 1; font-stretch: 75%; color: var(--ink); text-decoration: none; }
 .brand span { font-stretch: 125%; animation: stretch 1.1s .3s cubic-bezier(.3, 0, .1, 1) backwards; }
 @keyframes stretch { from { font-stretch: 62%; } }
-nav { display: flex; gap: 1.5rem; }
+nav { display: flex; gap: 1.5rem; margin-left: auto; }
+.theme { flex: none; width: 2.75rem; height: 2.75rem; margin-left: 1.25rem; padding: 0; display: grid; place-items: center; cursor: pointer; border: 1.5px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); }
+.theme:hover { border-color: var(--ink); }
+.theme svg { width: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme .sun, [data-theme="dark"] .theme .moon { display: none; }
+[data-theme="dark"] .theme .sun { display: block; }
 nav a { color: var(--soft); text-decoration: none; padding: .55rem 0; border-bottom: 3px solid transparent; }
 nav a:hover { color: var(--ink); }
 nav a[aria-current] { color: var(--ink); font-weight: 650; border-color: var(--ink); }
@@ -77,9 +82,10 @@ nav a[aria-current] { color: var(--ink); font-weight: 650; border-color: var(--i
 /* Home */
 .home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 4rem; padding-top: clamp(.5rem, 4vh, 2.5rem); }
 @media (min-width: 52rem) { .home { grid-template-columns: 1.25fr 1fr; } }
-.surprise { font: inherit; text-align: left; cursor: pointer; width: 100%; min-height: clamp(11rem, 30vh, 15rem); padding: 1.5rem; margin-top: 1rem; border: 0; border-radius: 10px; background: var(--go); color: var(--on-go); display: flex; flex-direction: column; justify-content: space-between; }
-.surprise strong { font-size: clamp(3rem, 9vw, 5.6rem); line-height: 1; font-stretch: 75%; font-weight: 750; }
-.surprise:hover strong { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
+/* The solid edge below makes it look raised. Pressing it pushes it down onto that edge. */
+.surprise { font: inherit; font-size: clamp(2.2rem, 6vw, 3.4rem); font-stretch: 75%; font-weight: 750; line-height: 1; cursor: pointer; width: 100%; min-height: clamp(6.5rem, 18vh, 8.5rem); padding: 1rem 1.5rem; margin: 1rem 0 1.5rem; border: 0; border-radius: 18px; background: var(--go); color: var(--on-go); box-shadow: 0 8px 0 var(--go-edge); transition: transform .1s, box-shadow .1s, filter .15s; }
+.surprise:hover { filter: brightness(1.1); }
+.surprise:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--go-edge); }
 .kinds { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .kinds button { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; min-height: 3.1rem; padding: .5rem 0; background: none; border: 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .kinds button:hover b { text-decoration: underline; text-underline-offset: .2em; }
@@ -207,8 +213,7 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
   .top { padding-block: .6rem; }
   h1, .topic-text.small { font-size: 1.7rem; margin-bottom: .5rem; }
   .button.big { font-size: 1.1rem; padding-block: .5rem; }
-  .surprise { min-height: 8rem; padding: 1rem 1.25rem; }
-  .surprise strong { font-size: 2.6rem; }
+  .surprise { min-height: 5.5rem; font-size: 2.4rem; }
   .stage { padding: 0 0 4rem; }
   .stage .status { margin: 0; }
   .stage .timer { font-size: 32vh; margin: .8rem 0; }
