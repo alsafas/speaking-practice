@@ -13,6 +13,25 @@ export function h(tag, props = {}, ...children) {
   return el;
 }
 
+/** The same for drawings: svg("rect", { x: 0, width: 5 }). */
+export function svg(tag, props, ...children) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(props)) el.setAttribute(key, value);
+  el.append(...children);
+  return el;
+}
+
+/** A highlighted filler. "Um" and "uh" get wider the longer you held them. */
+export function fillerMark(text, seconds, type = text) {
+  const el = h("mark", { class: "filler" }, text);
+  if (type === "um" || type === "uh") {
+    const long = Math.min(1, Math.max(0, ((seconds || 0.4) - 0.15) / 0.65)); // 0 for a quick one, 1 from 0.8 seconds
+    el.style.fontStretch = `${100 + 25 * long}%`;
+    el.style.letterSpacing = `${0.1 * long}em`;
+  }
+  return el;
+}
+
 /** Shows a screen and moves keyboard and screen-reader focus to it. */
 export function show(...children) {
   const view = document.getElementById("view");

@@ -1,6 +1,6 @@
 // The practice session: topic, preparation, speaking, results and the next round.
 import { MODEL } from "./config.js";
-import { CATEGORIES, STRUCTURES, wordsFor, drawTopic, customTopic } from "./topics.js";
+import { CATEGORIES, STRUCTURES, TOPICS, wordsFor, drawTopic, customTopic } from "./topics.js";
 import { getSettings, saveSettings, readSmall, writeSmall, saveSession, listSessions, getMedia, storageSpace, keepStorage } from "./storage.js";
 import { openMic, Recorder, toSamples, micHelp } from "./recorder.js";
 import { speechModel, LiveTranscript, liveAvailable } from "./transcriber.js";
@@ -24,23 +24,27 @@ export async function showHome() {
     writeSmall("seen", seen);
     showTopic({ topic, targets: wordsFor(topic), reroll: () => surprise(category) });
   };
-  const own = h("input", { name: "topic", maxlength: "160", placeholder: "Type your own topic", "aria-label": "Your own topic", autocomplete: "off" });
+  const own = h("input", { name: "topic", maxlength: "160", placeholder: "Or type your own", "aria-label": "Your own topic", autocomplete: "off" });
+  const seen = readSmall("seen", []), { minutes } = getSettings();
+  const left = (key) => TOPICS.filter((t) => (!key || t.category === key) && !seen.includes(t.id)).length;
+  const kind = ([key, name]) => h("li", {}, h("button", { type: "button", onclick: () => surprise(key) }, h("b", {}, name), h("span", {}, left(key) ? `${left(key)} new` : "all seen, starts over")));
   show(
     await storageWarning(),
-    h("section", { class: "hero" },
-      h("h1", {}, "Ready to talk?"),
-      h("p", { class: "muted" }, "Get a topic, speak for a few minutes, and hear one thing to work on."),
-      h("button", { type: "button", class: "surprise", onclick: () => surprise() }, "Surprise me")),
-    h("section", { class: "pick" },
-      h("h2", {}, "Or pick a category"),
-      h("div", { class: "chips" }, Object.entries(CATEGORIES).map(([key, name]) => h("button", { type: "button", class: "chip", onclick: () => surprise(key) }, name))),
-      h("form", { class: "own", onsubmit: (e) => {
-        e.preventDefault();
-        const text = own.value.trim();
-        if (!text) return own.focus();
-        const topic = customTopic(text);
-        showTopic({ topic, targets: wordsFor(topic) });
-      } }, own, h("button", { class: "button" }, "Use this topic"))),
+    h("div", { class: "home" },
+      h("section", {},
+        h("h1", {}, `Talk for ${minutes} ${minutes === 1 ? "minute" : "minutes"}, then see where you said um`),
+        h("button", { type: "button", class: "surprise", onclick: () => surprise() }, h("strong", {}, "Surprise me"),
+          h("span", {}, left() ? `Gives you one of ${left()} topics you haven't had yet` : "You've had every topic, so they start over"))),
+      h("section", {},
+        h("h2", {}, "Choose the kind of topic"),
+        h("ul", { class: "kinds" }, Object.entries(CATEGORIES).map(kind)),
+        h("form", { class: "own", onsubmit: (e) => {
+          e.preventDefault();
+          const text = own.value.trim();
+          if (!text) return own.focus();
+          const topic = customTopic(text);
+          showTopic({ topic, targets: wordsFor(topic) });
+        } }, own, h("button", { class: "button" }, "Use this topic")))),
     modelNote(),
   );
 }
@@ -51,10 +55,10 @@ function modelNote() {
   const box = h("section", { class: "note" });
   const stop = speechModel.watch((m) => {
     if (!box.isConnected && box.childNodes.length) return stop?.();
-    if (m.state === "idle") box.replaceChildren(h("p", {}, `The first session downloads a ${MODEL.megabytes} MB speech model, once. It then runs on your device, so your voice is not sent anywhere.`), button("Download it now", () => m.prepare(), "quiet"));
+    if (m.state === "idle") box.replaceChildren(h("p", {}, `Your first session downloads ${MODEL.megabytes} MB, once, so the app can write down what you say. It runs on your device, and your voice isn't sent anywhere.`), button("Download it now", () => m.prepare(), "quiet"));
     else if (m.state === "loading") box.replaceChildren(h("p", {}, progressText(m)), h("progress", { max: 1, value: m.progress.stage === "download" ? m.progress.value : 1 }));
-    else if (m.state === "ready") box.replaceChildren(h("p", {}, "The speech model is ready."));
-    else box.replaceChildren(h("p", {}, "The speech model could not start. You can still practise. The app will explain the backup when you begin."), button("Try again", () => m.prepare(), "quiet"));
+    else if (m.state === "ready") box.replaceChildren(h("p", {}, "Download finished."));
+    else box.replaceChildren(h("p", {}, "The speech model couldn't start. You can still practise, and the app will explain what it uses instead."), button("Try again", () => m.prepare(), "quiet"));
   });
   return box;
 }
@@ -71,22 +75,25 @@ export async function storageWarning() {
 function showTopic(plan) {
   let s = getSettings();
   const set = (changes) => { s = saveSettings(changes); };
-  show(h("section", { class: "topic" },
-    h("p", { class: "eyebrow" }, plan.round > 1 ? `Round ${plan.round}: same talk again` : plan.topic.custom ? "Your topic" : CATEGORIES[plan.topic.category]),
+  show(h("section", { class: "ready" }, h("div", {},
     h("h1", { class: "topic-text" }, plan.topic.text),
-    plan.reroll && button("Give me another", () => { const again = plan.reroll; plan.reroll = null; again(); const b = document.querySelector(".reroll"); b?.remove(); }, "quiet reroll"),
+    plan.round > 1 && h("p", { class: "muted" }, `Round ${plan.round} of the same talk`),
+    plan.reroll && button("Swap it for another topic", () => { const again = plan.reroll; plan.reroll = null; again(); const b = document.querySelector(".reroll"); b?.remove(); }, "quiet reroll"),
     plan.focus && h("p", { class: "focus-line" }, h("strong", {}, "This time: "), plan.focus.title),
-    helpers(plan),
+    helpers(plan)),
     h("div", { class: "options" },
       choices("Speaking time", [1, 2, 3, 4, 5].map((n) => [n, `${n} min`]), s.minutes, (minutes) => set({ minutes })),
       choices("Prep time", [[0, "None"], [15, "15 sec"], [60, "60 sec"]], s.prep, (prep) => set({ prep })),
-      choices("Record", [[false, "Audio"], [true, "Audio and video"]], s.video, (video) => set({ video }))),
-    h("div", { class: "row main-action" }, button("Start", () => begin(plan), "primary big"), h("a", { class: "button quiet", href: "#practice" }, "Back"))));
+      choices("Record", [[false, "Audio"], [true, "Audio and video"]], s.video, (video) => set({ video })),
+      h("p", { class: "muted" }, "While you speak, the screen turns a deeper lavender at halfway, amber when it's time to finish up, and red for the last 10 seconds."),
+    h("div", { class: "row" }, button("Start", () => begin(plan), "primary big"), h("a", { class: "button quiet", href: "#practice" }, "Back")))));
 }
 
 const helpers = ({ topic, targets }) => h("div", { class: "helpers" },
-  h("div", {}, h("h2", {}, "A simple structure"), h("ol", {}, STRUCTURES[topic.structure].map((step) => h("li", {}, step)))),
-  h("div", {}, h("h2", {}, "Stronger words to try"), h("ul", { class: "words" }, targets.map(({ word, instead }) => h("li", {}, h("strong", {}, word), h("span", { class: "muted" }, ` instead of “${instead}”`))))));
+  h("div", {}, h("h2", {}, "How to structure it"), h("ol", {}, STRUCTURES[topic.structure].map((step) => h("li", {}, step)))),
+  wordList(targets));
+
+const wordList = (targets) => h("div", {}, h("h2", {}, "Stronger words to try"), h("ul", { class: "words" }, targets.map(({ word, instead }) => h("li", {}, h("strong", {}, word), h("span", { class: "muted" }, ` instead of “${instead}”`)))));
 
 async function begin(plan) {
   unlockSound(); // must happen during the tap
@@ -162,8 +169,8 @@ async function prepare(plan, stream) {
   if (!prep) return true;
   let go = true;
   const timer = h("p", { class: "timer", role: "timer" });
-  show(h("section", { class: "stage" }, h("p", { class: "eyebrow" }, "Get ready"), timer, h("h1", { class: "topic-text small" }, plan.topic.text), helpers(plan),
-    h("div", { class: "row" }, button("Start speaking now", () => count.finish(), "primary"), button("Cancel", () => { go = false; count.finish(); }, "quiet"))));
+  show(h("section", { class: "stage" }, h("h1", { class: "topic-text small wide" }, plan.topic.text), h("div", {}, h("p", { class: "status" }, "Time to prepare"), timer), helpers(plan),
+    h("div", { class: "row wide" }, button("Start speaking now", () => count.finish(), "primary"), button("Cancel", () => { go = false; count.finish(); }, "quiet"))));
   const count = countdown(prep, (left) => { timer.textContent = clock(Math.ceil(left)); });
   await count.promise;
   return go;
@@ -172,13 +179,12 @@ async function prepare(plan, stream) {
 // ---------- 3. speak ----------
 async function speak(plan, stream, live) {
   const { minutes, video } = getSettings(), total = minutes * 60;
-  const timer = h("p", { class: "timer", role: "timer" }), bar = h("progress", { max: total, value: 0, "aria-label": "Time used" }), level = h("div", { class: "level", "aria-hidden": "true" }, h("i"));
+  const timer = h("p", { class: "timer", role: "timer" }), status = h("p", { class: "status recording" }, "Recording"), level = h("div", { class: "level", "aria-hidden": "true" }, h("i"));
   const preview = video && h("video", { class: "preview", muted: true, autoplay: true, playsInline: true });
   let cancelled = false;
-  show(h("section", { class: "stage talking" }, h("p", { class: "eyebrow recording" }, "Recording"), timer, bar, level, h("p", { class: "reminder" }, "Pause instead of filling"), preview,
-    h("h1", { class: "topic-text small" }, plan.topic.text), h("ol", { class: "steps" }, STRUCTURES[plan.topic.structure].map((s) => h("li", {}, s))),
-    h("p", { class: "muted" }, plan.targets.map((t) => t.word).join("  ·  ")),
-    h("div", { class: "row" }, button("Finish early", () => count.finish()), button("Discard", () => { cancelled = true; count.finish(); }, "quiet"))));
+  show(h("section", { class: "stage talking" }, h("h1", { class: "topic-text small wide" }, plan.topic.text),
+    h("div", {}, status, timer, h("p", { class: "reminder" }, "Pause instead of filling"), level), h("div", {}, preview, helpers(plan)),
+    h("div", { class: "row wide" }, button("Finish early", () => count.finish()), button("Discard", () => { cancelled = true; count.finish(); }, "quiet"))));
   if (preview) preview.srcObject = stream;
 
   const stopLevel = showLevel(stream, level.firstChild);
@@ -188,9 +194,10 @@ async function speak(plan, stream, live) {
   if (live) try { transcript = new LiveTranscript(); } catch (error) { console.warn(error); }
   recorder.start();
   const began = performance.now();
-  const count = countdown(total, (left) => { timer.textContent = clock(Math.ceil(left)); bar.value = total - left; });
+  const count = countdown(total, (left) => { timer.textContent = clock(Math.ceil(left)); showCue(left, total, status); });
   stream.getAudioTracks()[0].onended = () => count.finish(); // microphone unplugged or taken by a call
   await count.promise;
+  delete document.body.dataset.cue;
   const seconds = Math.min(total, (performance.now() - began) / 1000);
 
   show(h("section", { class: "center" }, h("h1", {}, "Saving your talk…")));
@@ -202,6 +209,14 @@ async function speak(plan, stream, live) {
   const session = { id, date: new Date().toISOString(), talkId: plan.talkId ?? id, round: plan.round ?? 1, topic: plan.topic, targets: plan.targets, seconds: Math.round(seconds), video };
   await saveSafely(session, { recording, clips: [] }); // saved before analysis, so it cannot be lost
   await finishSession(session, recording, sound, live ? (liveWords ?? []) : null);
+}
+
+/** Turns the whole screen lavender at halfway, amber near the end and red for the last 10 seconds. */
+function showCue(left, total, status) {
+  const cue = left <= 10 ? "last" : left <= Math.max(20, total / 4) ? "wrap" : left <= total / 2 ? "half" : null;
+  if (!cue || document.body.dataset.cue === cue) return;
+  document.body.dataset.cue = cue; // the colours are in css/style.css
+  status.textContent = { half: "Recording, halfway", wrap: "Recording, time to finish up", last: "Recording, last sentence" }[cue];
 }
 
 /** Moves the level bar with your voice, to show that the microphone hears you. */
@@ -241,7 +256,7 @@ export function fileName(session, blob) {
 export async function finishSession(session, recording, sound, liveWords = null) {
   setBusy(true);
   const status = h("p", { role: "status" }, "Reading the recording…"), bar = h("progress", { max: 1 });
-  show(h("section", { class: "center" }, h("h1", {}, "Listening back"), status, bar));
+  show(h("section", { class: "center" }, h("h1", {}, "Checking your talk"), status, bar));
   let audio = null, listened = null, words = null, method = "none";
   try { audio = await toSamples(sound); } catch (error) { console.warn("Could not read the recording:", error); }
   if (audio) {
@@ -249,7 +264,7 @@ export async function finishSession(session, recording, sound, liveWords = null)
     if (liveWords === null) {
       const stop = speechModel.watch((m) => { if (m.state === "loading") { status.textContent = progressText(m); bar.value = m.progress.stage === "download" ? m.progress.value : 1; } });
       try {
-        words = await speechModel.transcribe(audio, (value) => { status.textContent = "Writing down every word, including the ums…"; bar.value = value; });
+        words = await speechModel.transcribe(audio, (value) => { status.textContent = "Writing down your words, ums included…"; bar.value = value; });
         method = "model";
       } catch (error) { console.warn("Transcription:", error); }
       stop();
@@ -279,8 +294,8 @@ export async function showResults(session, { clips, recording, count = null, fre
   const { autoClips } = getSettings();
   const refresher = fresh ? await getRefresher(all, session) : null;
   const player = refresher
-    ? clipPlayer(refresher, { title: "A quick refresher", intro: "Your fillers have gone up three sessions in a row. Here are some recent ones, to help you notice them again.", auto: true })
-    : clips?.length ? clipPlayer(clips, { title: "Hear your fillers", intro: "Noticing them is the first step to dropping them.", auto: fresh && autoClips }) : null;
+    ? clipPlayer(refresher, { title: "A quick refresher", intro: "Your count has gone up three sessions in a row. These are recent clips, so you can get used to noticing them again.", auto: true })
+    : clips?.length ? clipPlayer(clips, { title: "Hear your fillers", intro: "Listen for the word in amber.", auto: fresh && autoClips }) : null;
   show(resultsView({ session, earlier, player, recording, count,
     again: () => { player?.stop(); showTopic({ topic: session.topic, targets: session.targets, talkId: session.talkId, round: nextRound, focus: session.focus }); } }));
 }

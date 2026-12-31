@@ -5,16 +5,16 @@ import { speechModel } from "./transcriber.js";
 import { h, show, button, download, megabytes, toast } from "./ui.js";
 
 const RESEARCH = [
-  ["Hear your own fillers", "In a 2017 study, four students learned to notice their filled pauses and extra “like”s. All four used fewer, and all needed a refresher later. That is why the app plays clips and brings them back when your count rises.", "https://pubmed.ncbi.nlm.nih.gov/27766654/", "Study in the Journal of Applied Behavior Analysis"],
-  ["Give the same talk again", "Studies of language learners compare repeating a talk with switching topics, and link repetition to more fluent speech. That is why the app offers a second round.", "https://www.lrdc.pitt.edu/perfettilab/pubpdfs/de%20Jong%20Language%20Learning.pdf", "De Jong and Perfetti, Language Learning"],
+  ["Hear your own fillers", "In a 2017 study, four students learned to notice their filled pauses and extra “like”s. All four used fewer, and all needed a refresher later. So the app plays you your own clips, and plays recent ones again if your count rises.", "https://pubmed.ncbi.nlm.nih.gov/27766654/", "Study in the Journal of Applied Behavior Analysis"],
+  ["Give the same talk again", "Studies of language learners compare repeating a talk with switching topics, and link repetition to more fluent speech. So the app offers a second round.", "https://www.lrdc.pitt.edu/perfettilab/pubpdfs/de%20Jong%20Language%20Learning.pdf", "De Jong and Perfetti, Language Learning"],
 ];
 
 export async function showSettings() {
   const { usage, quota } = await storageSpace(), talks = (await listSessions()).length, s = getSettings();
-  const list = h("ul", { class: "chips" }), status = h("p", { role: "status", class: "muted" });
+  const list = h("ul", { class: "removable" }), status = h("p", { role: "status", class: "muted" });
   const draw = () => {
     const { fillers } = getSettings();
-    list.replaceChildren(...fillers.map((f) => h("li", {}, h("button", { type: "button", class: "chip", "aria-label": `Remove ${f}`, onclick: () => { saveSettings({ fillers: fillers.filter((x) => x !== f) }); draw(); } }, f, h("span", { "aria-hidden": "true" }, " ×")))));
+    list.replaceChildren(...fillers.map((f) => h("li", {}, h("button", { type: "button", "aria-label": `Remove ${f}`, onclick: () => { saveSettings({ fillers: fillers.filter((x) => x !== f) }); draw(); } }, f, h("span", { "aria-hidden": "true" }, " ×")))));
   };
   draw();
   const entry = h("input", { "aria-label": "Add a filler", placeholder: "Add a word or phrase", maxlength: "40", autocomplete: "off" });
@@ -31,17 +31,17 @@ export async function showSettings() {
     file.value = "";
   } });
 
-  show(h("h1", {}, "Settings"),
-    h("section", { class: "card" }, h("h2", {}, "Fillers to count"), h("p", { class: "muted" }, "“Like”, “so”, “you know”, “kind of” and “actually” count only when they seem to be used as fillers. Words you add are counted every time. Tap one to remove it."), list,
+  show(h("div", { class: "settings" }, h("h1", {}, "Settings"),
+    h("section", {}, h("h2", {}, "Fillers to count"), h("p", { class: "muted" }, "“Like”, “so”, “you know”, “kind of” and “actually” count only when they seem to be used as fillers. Words you add are counted every time. Select a word to remove it."), list,
       h("form", { class: "own", onsubmit: (e) => { e.preventDefault(); const f = entry.value.trim().toLowerCase(), { fillers } = getSettings(); if (f && !fillers.includes(f)) saveSettings({ fillers: [...fillers, f] }); entry.value = ""; draw(); } }, entry, h("button", { class: "button" }, "Add")),
       button("Restore the original list", () => { saveSettings({ fillers: DEFAULT_FILLERS }); draw(); }, "quiet")),
-    h("section", { class: "card" }, h("h2", {}, "After each talk"), h("label", { class: "check" }, h("input", { type: "checkbox", checked: s.autoClips, onchange: (e) => saveSettings({ autoClips: e.target.checked }) }), "Play my filler clips automatically")),
-    h("section", { class: "card" }, h("h2", {}, "Your data"),
+    h("section", {}, h("h2", {}, "After each talk"), h("label", { class: "check" }, h("input", { type: "checkbox", checked: s.autoClips, onchange: (e) => saveSettings({ autoClips: e.target.checked }) }), "Play my filler clips automatically")),
+    h("section", {}, h("h2", {}, "Your data"),
       h("p", {}, `${talks} ${talks === 1 ? "talk" : "talks"} on this device. Storage in use: ${megabytes(usage)}${quota ? ` of about ${megabytes(quota)}` : ""}.`),
       h("p", { class: "muted" }, "Everything stays in this browser. Clearing your browser data deletes it, so export a backup now and then."),
       h("div", { class: "row" },
         button("Export my data", async () => { status.textContent = "Preparing your file…"; try { download(await exportAll(), `speaking-practice-backup-${new Date().toISOString().slice(0, 10)}.backup`); status.textContent = "Your backup includes all recordings, transcripts and scores."; } catch (error) { status.textContent = `The export failed: ${error.message}`; } }),
         button("Import my data", () => file.click()), file), status),
-    h("section", { class: "card" }, h("h2", {}, "Speech model"), model, h("p", { class: "muted" }, "It turns your recording into text on this device. Your voice is not uploaded.")),
-    h("section", { class: "card" }, h("h2", {}, "Why it works this way"), RESEARCH.map(([title, text, url, source]) => [h("h3", {}, title), h("p", {}, text, " ", h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, source), ".")])));
+    h("section", {}, h("h2", {}, "Speech model"), model, h("p", { class: "muted" }, "This writes down what you say. It runs on your device, so your voice isn't uploaded.")),
+    h("section", {}, h("h2", {}, "The research behind it"), RESEARCH.map(([title, text, url, source]) => [h("h3", {}, title), h("p", {}, text, " ", h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, source), ".")]))));
 }

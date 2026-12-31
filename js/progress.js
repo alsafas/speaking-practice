@@ -1,36 +1,29 @@
 // Fillers per minute over time.
 import { listSessions } from "./storage.js";
 import { isRising } from "./analysis.js";
-import { h, show, day } from "./ui.js";
-
-const svg = (tag, props, ...children) => {
-  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [k, v] of Object.entries(props)) el.setAttribute(k, v);
-  el.append(...children);
-  return el;
-};
+import { h, svg, show, day } from "./ui.js";
 
 export async function showProgress() {
   // Only first rounds, so repeating a talk does not make the line look better than it is.
   const all = (await listSessions()).filter((s) => s.metrics && !s.metrics.tooShort && (s.method !== "none" || s.fillers.length));
   const firsts = all.filter((s) => s.round === 1), rates = firsts.map((s) => s.metrics.fillersPerMinute);
   if (firsts.length < 2) {
-    return show(h("h1", {}, "Progress"), h("p", {}, firsts.length ? "One talk is in. Finish one more and your chart starts here." : "Finish two talks of at least 15 seconds and your chart starts here."), h("p", {}, h("a", { class: "button primary", href: "#practice" }, "Practise now")));
+    return show(h("h1", {}, "Progress"), h("p", {}, firsts.length ? "You have one talk. Your chart starts after the next one." : "Your chart starts after two talks of at least 15 seconds."), h("p", {}, h("a", { class: "button primary", href: "#practice" }, "Go to Practice")));
   }
   const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length, half = Math.min(3, Math.floor(firsts.length / 2));
   const early = mean(rates.slice(0, half)), late = mean(rates.slice(-half));
   const text = Math.abs(late - early) < 0.3 ? "about the same as when you started" : `${Math.abs(late - early).toFixed(1)} ${late < early ? "fewer" : "more"} per minute than when you started`;
   show(h("h1", {}, "Progress"),
     h("p", { class: "lead" }, h("strong", {}, late.toFixed(1)), ` fillers per minute lately, ${text}.`),
-    isRising(rates) && h("p", { class: "note" }, "Up three sessions in a row. You were played a short refresher after the last one. Try the next talk a little slower."),
-    h("section", { class: "card" }, h("h2", {}, "Fillers per minute"), h("p", { class: "muted" }, "First round of each talk. Lower is better."), chart(firsts)),
-    h("details", { class: "card" }, h("summary", {}, "See the numbers as a table"),
+    isRising(rates) && h("p", { class: "note" }, "Your count has gone up three sessions in a row. Try the next talk a little slower."),
+    h("section", {}, h("h2", {}, "Fillers per minute"), h("p", { class: "muted" }, "First round of each talk. Lower is better."), chart(firsts)),
+    h("details", {}, h("summary", {}, "Show every talk as a table"),
       h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Date", "Topic", "Round", "Fillers/min", "Words/min", "Score"].map((t) => h("th", {}, t)))),
         h("tbody", {}, [...all].reverse().map((s) => h("tr", {}, h("td", {}, day(s.date)), h("td", {}, s.topic.text), h("td", {}, s.round), h("td", {}, s.metrics.fillersPerMinute), h("td", {}, s.metrics.wordsPerMinute ?? "–"), h("td", {}, s.metrics.score ?? "–"))))))));
 }
 
 function chart(sessions) {
-  const W = Math.min(720, Math.max(300, document.getElementById("view").clientWidth - 48)), H = 240, L = 32, R = 14, T = 14, B = 28;
+  const W = Math.min(1010, Math.max(300, document.getElementById("view").clientWidth - 40)), H = 280, L = 32, R = 14, T = 14, B = 28;
   const rates = sessions.map((s) => s.metrics.fillersPerMinute), step = [1, 2, 5, 10, 20, 50].find((s) => Math.max(...rates, 2) / s <= 4) ?? 100;
   const top = Math.ceil(Math.max(...rates, 2) / step) * step;
   const x = (i) => L + (i * (W - L - R)) / (sessions.length - 1), y = (v) => T + (1 - v / top) * (H - T - B);

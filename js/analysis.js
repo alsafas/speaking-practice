@@ -69,20 +69,20 @@ export function pickFocus(m, vague, minutes) {
   const w = m.wordsPerMinute, options = [
     { need: m.fillersPerMinute / 4, key: "fillers", title: top?.[1] > 1 ? `Swap “${top[0]}” for silence` : "Swap fillers for silence",
       why: top?.[1] > 1 ? `It came up ${times(top[1])}.` : `You used ${m.fillerCount} in a short time.`,
-      tip: "When you feel one coming, close your mouth and breathe in. A one-second pause sounds calm to a listener, even if it feels long to you." },
+      tip: "When you feel one coming, close your mouth and breathe in. A one-second pause feels long to you and normal to the person listening." },
   ];
   if (w !== null) {
     options.push(
-      { need: (w - 150) / 25, key: "fast", title: "Slow down a little", why: `You spoke at ${w} words per minute.`, tip: "Finish each sentence, then take one full breath before the next. Let your main point land." },
-      { need: (120 - w) / 25, key: "slow", title: "Keep the words flowing", why: `You spoke at ${w} words per minute.`, tip: "Decide your next step from the structure while you finish the current one. Shorter sentences help." },
+      { need: (w - 150) / 25, key: "fast", title: "Slow down a little", why: `You spoke at ${w} words per minute.`, tip: "Finish each sentence, then take one full breath before the next." },
+      { need: (120 - w) / 25, key: "slow", title: "Speed up a little", why: `You spoke at ${w} words per minute.`, tip: "Decide your next step from the structure while you finish the current one. Shorter sentences help." },
       { need: vague.length / minutes / 3, key: "vague", title: vague[0] ? `Replace “${vague[0].text}” with something exact` : "", why: `You used ${vague.length} vague ${vague.length === 1 ? "phrase" : "phrases"}.`, tip: vague[0] ? `Try “${vague[0].ideas[0]}”, or name the real example you have in mind.` : "" },
       { need: m.strong.length ? 0 : 0.45, key: "words", title: "Use one of the stronger words", why: "None of the suggested words came up this time.", tip: "Pick just one before you start, and decide which sentence it belongs in." },
     );
   }
-  options.push({ need: m.pauses.length / minutes / 1.5, key: "pauses", title: "Shorten the long gaps", why: `You had ${m.pauses.length} ${m.pauses.length === 1 ? "pause" : "pauses"} of ${LONG_PAUSE_SECONDS} seconds or more.`, tip: "Short pauses are good. For the long ones, glance at the structure and move to the next step." });
+  options.push({ need: m.pauses.length / minutes / 1.5, key: "pauses", title: "Shorten the long gaps", why: `You had ${m.pauses.length} ${m.pauses.length === 1 ? "pause" : "pauses"} of ${LONG_PAUSE_SECONDS} seconds or more.`, tip: "Short pauses are good. When one gets long, look at the structure and move to the next step." });
   if (w === null && !m.fillerCount) return { key: "listen", title: "Listen back once", why: "There was no transcript, so the app cannot pick a point for you.", tip: "Play your talk in the Library and notice one moment where a pause would have worked better than a word." };
   const best = options.sort((a, b) => b.need - a.need)[0];
-  if (best.need < 0.4) return { key: "ending", title: "Land your last line", why: "Nothing stood out as a problem, so let's polish the finish.", tip: "Decide your final sentence before you begin. Say it, stop, and hold the silence for a second." };
+  if (best.need < 0.4) return { key: "ending", title: "Plan your last line", why: "Nothing stood out as a problem this time.", tip: "Choose your final sentence before you start. Say it, then stop." };
   return best;
 }
 

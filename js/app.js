@@ -8,7 +8,9 @@ import { h, show } from "./ui.js";
 
 const SCREENS = { practice: showHome, library: showLibrary, progress: showProgress, settings: showSettings };
 document.title = APP_NAME;
-document.querySelector(".brand").textContent = APP_NAME;
+// The "Um" in the name is stretched, the same way an "um" is stretched in your transcript.
+const start = /^um/i.test(APP_NAME) ? 2 : 0;
+document.querySelector(".brand").append(h("span", {}, APP_NAME.slice(0, start)), APP_NAME.slice(start));
 
 async function route() {
   if (isBusy()) return; // never leave a recording by accident
@@ -18,7 +20,7 @@ async function route() {
   }
   try { await SCREENS[name](); } catch (error) {
     console.error(error);
-    show(h("h1", {}, "This screen could not open"), h("p", {}, "Your browser may be blocking storage, for example in a private window. Try a normal window."), h("p", { class: "muted" }, String(error?.message ?? error)));
+    show(h("h1", {}, "This screen didn't open"), h("p", {}, "Your browser may be blocking storage, for example in a private window. Try a normal window."), h("p", { class: "muted" }, String(error?.message ?? error)));
   }
 }
 addEventListener("hashchange", route);

@@ -1,5 +1,5 @@
 // Picks short filler clips and plays them one after another.
-import { h, button } from "./ui.js";
+import { h, button, fillerMark } from "./ui.js";
 import { wavClip } from "./audio-features.js";
 import { MAX_CLIPS } from "./config.js";
 
@@ -23,7 +23,7 @@ export function makeClips(audio, fillers, words) {
     const near = (words ?? []).map((w, i) => ({ ...w, i })).filter((w) => w.end > from + 0.1 && w.start < to - 0.1);
     const before = near.filter((w) => (f.sound ? w.start < f.start : w.i < f.first)).map((w) => w.text).join(" ");
     const after = near.filter((w) => (f.sound ? w.start >= f.start : w.i > f.last)).map((w) => w.text).join(" ");
-    return { type: f.type, before, after, blob: wavClip(audio, from, to) };
+    return { type: f.type, length: f.end - f.start, before, after, blob: wavClip(audio, from, to) };
   });
 }
 
@@ -32,7 +32,7 @@ export function clipPlayer(clips, { title, intro, auto = true }) {
   let source = null, run = 0;
   const line = h("p", { class: "clip-line" }), count = h("span", { class: "muted" });
   const controls = h("div", { class: "row" });
-  const panel = h("section", { class: "card clips", "aria-label": title }, h("div", { class: "between" }, h("h2", {}, title), count), h("p", { class: "muted" }, intro), line, controls);
+  const panel = h("section", { class: "clips", "aria-label": title }, h("div", { class: "between" }, h("h2", {}, title), count), h("p", { class: "muted" }, intro), line, controls);
 
   const stop = () => { run++; try { source?.stop(); } catch { /* already finished */ } source = null; };
   const finish = () => { stop(); count.textContent = ""; line.replaceChildren(); controls.replaceChildren(button(`Play ${clips.length === 1 ? "the clip" : `the ${clips.length} clips`}`, play)); };
@@ -46,7 +46,7 @@ export function clipPlayer(clips, { title, intro, auto = true }) {
     if (context.state !== "running") return finish(); // the browser wants a tap first
     for (const [i, clip] of clips.entries()) {
       count.textContent = `${i + 1} of ${clips.length}`;
-      line.replaceChildren(clip.before ? `… ${clip.before} ` : "… ", h("mark", { class: "filler" }, clip.type), clip.after ? ` ${clip.after} …` : " …");
+      line.replaceChildren(clip.before ? `… ${clip.before} ` : "… ", fillerMark(clip.type, clip.length), clip.after ? ` ${clip.after} …` : " …");
       const buffer = await context.decodeAudioData(await clip.blob.arrayBuffer());
       if (mine !== run || !panel.isConnected) return stop();
       await once(buffer);
