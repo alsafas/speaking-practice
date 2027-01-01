@@ -53,7 +53,7 @@ export class Whisper {
     const cross = await this.encoder.run({ audio: new Tensor("float32", input, [1, 1, WINDOW]) });
     let past = { past_k: new Tensor("float32", new Float32Array(0), [this.layers, this.heads, 0, 64]), past_v: new Tensor("float32", new Float32Array(0), [this.layers, this.heads, 0, 64]) };
     const frames = Math.min(1500, Math.ceil(audio.length / 320)); // 20 ms per frame
-    const tokens = [], attention = [];
+    const tokens = [], attention = [], sure = [];
     let next = this.start;
     while (tokens.length < MAX_TOKENS) {
       const out = await this.decoder.run({
@@ -62,6 +62,7 @@ export class Whisper {
       });
       const scores = out.logits.data;
       for (const id of this.ban) scores[id] = -Infinity;
+      const total = sumOfExp(scores); // before the head start for "um", so it does not distort how sure the model is
       for (const id of this.keep) scores[id] += keepBonus;
       let best = END;
       for (let id = 0; id < END; id++) if (scores[id] > scores[best]) best = id;
@@ -70,17 +71,19 @@ export class Whisper {
       tokens.push(best);
       const loop = repeatedTail(tokens);
       if (loop) { tokens.splice(-loop); attention.splice(-loop); break; }
+      sure.push(Math.exp(scores[best] - (this.keep.includes(best) ? keepBonus : 0) - total));
       next = [best];
       past = { past_k: out.new_k, past_v: out.new_v };
     }
     if (!tokens.length) return [];
     const starts = alignToSound(attention, frames).map((f) => f / 50);
     while (starts.length <= tokens.length) starts.push(frames / 50);
-    return this.toWords(tokens, starts);
+    return this.toWords(tokens, starts, sure);
   }
 
-  /** Joins word pieces ("speak" + "ing") and attaches punctuation to the word before. */
-  toWords(tokens, starts) {
+  /** Joins word pieces ("speak" + "ing") and attaches punctuation to the word before.
+   *  `clear` is how sure the model was of the word's least certain piece, from 0 to 1. */
+  toWords(tokens, starts, sure) {
     const decoder = new TextDecoder(), words = [];
     let bytes = [], from = 0;
     tokens.forEach((id, i) => {
@@ -89,14 +92,24 @@ export class Whisper {
       const text = decoder.decode(Uint8Array.from(bytes));
       if (text.includes("\ufffd") && i < tokens.length - 1) return; // letter split over two tokens
       bytes = [];
+      const clear = Math.min(...sure.slice(from, i + 1));
       const last = words[words.length - 1];
       if (last && (!text.startsWith(" ") || !/[a-z0-9]/i.test(text))) {
         last.text += text.trim();
+        if (/[a-z0-9]/i.test(text)) last.clear = Math.min(last.clear, clear);
         if (/[a-z0-9]/i.test(text)) last.end = starts[i + 1];
-      } else words.push({ text: text.trim(), start: starts[from], end: starts[i + 1] });
+      } else words.push({ text: text.trim(), start: starts[from], end: starts[i + 1], clear });
     });
     return words.filter((w) => /[a-z0-9]/i.test(w.text));
   }
+}
+
+/** Logarithm of the sum of e^score, used to turn a score into a probability. */
+function sumOfExp(scores) {
+  let top = -Infinity, sum = 0;
+  for (const v of scores) if (v > top) top = v;
+  for (const v of scores) sum += Math.exp(v - top);
+  return top + Math.log(sum);
 }
 
 /** Average attention of the chosen heads for the newest token. */
@@ -161,5 +174,5 @@ function fitToSound(word, { db, threshold }) {
   let a = Math.round(word.start * 100), b = Math.round(word.end * 100);
   while (a < b - 8 && db[a] < threshold) a++;
   while (b > a + 8 && !(db[b - 1] >= threshold)) b--;
-  return { text: word.text, start: a / 100, end: b / 100 };
+  return { ...word, start: a / 100, end: b / 100 };
 }

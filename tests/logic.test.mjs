@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { findFillers, addHums } from "../js/fillers.js";
+import { clarity, wordsToRepeat } from "../js/clarity.js";
 import { findVague } from "../js/vague.js";
 import { analyse, usedWords, isRising, compareRounds } from "../js/analysis.js";
 import { TOPICS, CATEGORIES, STRUCTURES, wordsFor, drawTopic } from "../js/topics.js";
@@ -89,4 +90,21 @@ test("without commas, a short silence is used instead", () => {
   assert.equal(fillers([w("so", 0, 0.3), w("today", 0.32, 0.7)]), "");
   assert.equal(fillers([w("i", 0, 0.1), w("like", 0.1, 0.4), w("pizza", 1, 1.4)]), "");
   assert.equal(fillers([w("we", 0, 0.1), w("saw", 0.1, 0.4), w("like", 0.8, 1), w("dolphins", 1.4, 2)]), "like");
+});
+test("clear words: fillers and unmeasured words are left out", () => {
+  const words = say("um " + "word ".repeat(18) + "blurred speech and").map((w, i) => ({ ...w, clear: i > 0 && i < 19 ? 0.9 : 0.2 }));
+  const { percent, places } = clarity(words, new Set([0]));
+  assert.deepEqual(places, [19, 20, 21]); assert.equal(percent, 86);
+  assert.deepEqual(wordsToRepeat(words, places).map((s) => s.text), ["blurred speech and"]);
+  assert.deepEqual(wordsToRepeat(words, [21]), []); // small words are not worth drilling
+  assert.equal(clarity(say("no values here ".repeat(10).trim())).percent, null);
+  assert.equal(clarity(null).percent, null);
+});
+test("blurred words become the focus, but not in a noisy room", () => {
+  const words = say("we walked along the river and talked about the garden ".repeat(6).trim()).map((w, i) => ({ ...w, clear: i % 4 ? 0.9 : 0.1 }));
+  const talk = (noisy) => analyse({ words, listened: { regions: [[0, 24]], hums: [], noisy }, seconds: 24, topic: { category: "work" }, targets: [{ word: "river" }], fillerList: DEFAULT_FILLERS });
+  const a = talk(false);
+  assert.equal(a.metrics.clearPercent, 75); assert.equal(a.focus.key, "clarity"); assert.notEqual(talk(true).focus.key, "clarity");
+  const old = { ...a.metrics }; delete old.clearPercent; // talks saved before this was added
+  assert.equal(compareRounds(old, a.metrics).find((r) => r.label.startsWith("Clear")).better, null);
 });

@@ -18,8 +18,8 @@ export async function showProgress() {
     isRising(rates) && h("p", { class: "note" }, "Your count has gone up three sessions in a row. Try the next talk a little slower."),
     h("section", {}, h("h2", {}, "Fillers per minute"), h("p", { class: "muted" }, "First round of each talk. Lower is better."), chart(firsts)),
     h("details", {}, h("summary", {}, "Show every talk as a table"),
-      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Date", "Topic", "Round", "Fillers/min", "Words/min", "Score"].map((t) => h("th", {}, t)))),
-        h("tbody", {}, [...all].reverse().map((s) => h("tr", {}, h("td", {}, day(s.date)), h("td", {}, s.topic.text), h("td", {}, s.round), h("td", {}, s.metrics.fillersPerMinute), h("td", {}, s.metrics.wordsPerMinute ?? "–"), h("td", {}, s.metrics.score ?? "–"))))))));
+      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Date", "Topic", "Round", "Fillers/min", "Words/min", "Clear words", "Score"].map((t) => h("th", {}, t)))),
+        h("tbody", {}, [...all].reverse().map((s) => h("tr", {}, h("td", {}, day(s.date)), h("td", {}, s.topic.text), h("td", {}, s.round), h("td", {}, s.metrics.fillersPerMinute), h("td", {}, s.metrics.wordsPerMinute ?? "–"), h("td", {}, Number.isFinite(s.metrics.clearPercent) ? `${s.metrics.clearPercent}%` : "–"), h("td", {}, s.metrics.score ?? "–"))))))));
 }
 
 function chart(sessions) {

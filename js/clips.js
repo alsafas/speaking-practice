@@ -27,6 +27,15 @@ export function makeClips(audio, fillers, words) {
   });
 }
 
+/** Plays one moment of a recording, with a little speech around it. Returns false if it could not. */
+let playing = null;
+export async function playMoment(audio, start, end) {
+  await unlockSound();
+  try { playing?.stop(); } catch { /* already finished */ }
+  const buffer = await context.decodeAudioData(await wavClip(audio, Math.max(0, start - 0.6), end + 0.5).arrayBuffer());
+  playing = context.createBufferSource(); playing.buffer = buffer; playing.connect(context.destination); playing.start();
+}
+
 /** A panel that plays the clips by itself. Skippable at any time. */
 export function clipPlayer(clips, { title, intro, auto = true }) {
   let source = null, run = 0;
