@@ -1,6 +1,7 @@
 // Turns a transcript and sound checks into scores, one focus point and comparisons.
 import { clean, findFillers, addHums } from "./fillers.js";
 import { findVague } from "./vague.js";
+import { clarity } from "./clarity.js";
 import { longPauses } from "./audio-features.js";
 import { LONG_PAUSE_SECONDS } from "./config.js";
 
@@ -24,13 +25,14 @@ export function usedWords(targets, words) {
 
 /**
  * Everything the results screen needs.
- * words: [{text, start, end}] (times may be missing), listened: { regions, hums }, seconds: talk length.
+ * words: [{text, start, end}] (times may be missing), listened: { regions, hums, noisy }, seconds: talk length.
  */
 export function analyse({ words, listened, seconds, topic, targets, fillerList, manual = null }) {
   const regions = listened?.regions ?? [];
   let fillers = words ? addHums(findFillers(words, fillerList), listened?.hums ?? [], words, fillerList) : manual ?? [];
   const inFiller = new Set(fillers.flatMap((f) => (f.first < 0 || f.first === undefined ? [] : range(f.first, f.last))));
   const vague = words ? findVague(words, topic.category, inFiller) : [];
+  const { percent: clearPercent, places: unclear } = clarity(words, inFiller);
   const pauses = longPauses(regions, LONG_PAUSE_SECONDS);
   // Rates use the time from your first word to your last, so a late start does not distort them.
   const spokenSeconds = regions.length ? regions.at(-1)[1] - regions[0][0] : seconds;
@@ -43,10 +45,11 @@ export function analyse({ words, listened, seconds, topic, targets, fillerList, 
     wordCount, wordsPerMinute: words ? Math.round(wordCount / minutes) : null,
     pauses, vagueCount: vague.length, spokenSeconds: round1(spokenSeconds),
     strong: words ? usedWords(targets, words) : [], targetCount: targets.length,
+    clearPercent, noisy: Boolean(listened?.noisy), // not part of the score, because a microphone or an accent can lower it
     tooShort: spokenSeconds < 15 || (words && wordCount < 20),
   };
   m.score = m.tooShort ? null : score(m, minutes);
-  return { metrics: m, fillers, vague, focus: pickFocus(m, vague, minutes) };
+  return { metrics: m, fillers, vague, unclear, focus: pickFocus(m, vague, minutes) };
 }
 
 function score(m, minutes) {
@@ -79,6 +82,8 @@ export function pickFocus(m, vague, minutes) {
       { need: m.strong.length ? 0 : 0.45, key: "words", title: "Use one of the stronger words", why: "None of the suggested words came up this time.", tip: "Pick just one before you start, and decide which sentence it belongs in." },
     );
   }
+  // Most talks score 90 or more, and noise makes the number unreliable.
+  if (Number.isFinite(m.clearPercent) && !m.noisy) options.push({ need: (90 - m.clearPercent) / 12, key: "clarity", title: "Say each word to its last sound", why: `${100 - m.clearPercent} in every 100 words were hard to make out.`, tip: "Over-enunciate on purpose, as if the listener is across the room. Open your mouth wider and finish each word before you start the next." });
   options.push({ need: m.pauses.length / minutes / 1.5, key: "pauses", title: "Shorten the long gaps", why: `You had ${m.pauses.length} ${m.pauses.length === 1 ? "pause" : "pauses"} of ${LONG_PAUSE_SECONDS} seconds or more.`, tip: "Short pauses are good. When one gets long, look at the structure and move to the next step." });
   if (w === null && !m.fillerCount) return { key: "listen", title: "Listen back once", why: "There was no transcript, so the app cannot pick a point for you.", tip: "Play your talk in the Library and notice one moment where a pause would have worked better than a word." };
   const best = options.sort((a, b) => b.need - a.need)[0];
@@ -93,6 +98,7 @@ export function compareRounds(before, after) {
   const rows = [
     row("Fillers per minute", before.fillersPerMinute, after.fillersPerMinute, true, 0.3),
     { ...row("Words per minute", pace(before.wordsPerMinute), pace(after.wordsPerMinute), true, 4), a: before.wordsPerMinute, b: after.wordsPerMinute },
+    row("Clear words (%)", before.clearPercent ?? null, after.clearPercent ?? null, false, 5), // small changes are chance
     row("Long pauses", before.pauses.length, after.pauses.length, true),
     row("Vague words", before.vagueCount, after.vagueCount, true),
     row("Stronger words used", before.strong.length, after.strong.length, false),

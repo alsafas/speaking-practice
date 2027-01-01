@@ -145,7 +145,7 @@ progress::-moz-progress-bar { background: var(--go); }
 .floating { position: fixed; z-index: 9; inset: auto 1rem 5.5rem; max-width: 40rem; margin: auto; }
 .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.5rem; margin: 0; }
 @media (max-width: 40rem) { .numbers { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 44rem) { .numbers { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 44rem) { .numbers { grid-template-columns: repeat(3, 1fr); } }
 .numbers div { display: flex; flex-direction: column; }
 .numbers dt { order: 2; font-weight: 600; }
 .numbers dd { margin: 0; }
@@ -158,6 +158,11 @@ progress::-moz-progress-bar { background: var(--go); }
 .legend mark { margin-right: .6rem; }
 mark { color: inherit; background: none; }
 mark.filler { background: var(--um); color: var(--on-um); padding: 0 .2em; font-weight: 700; }
+mark.unclear { border-bottom: 2px dotted currentColor; }
+.again { list-style: none; margin: 0 0 1rem; padding: 0; }
+.again li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.again p { margin: 0; }
+.again .button { flex: none; }
 mark.vague { text-decoration: underline wavy 1.5px; text-underline-offset: .25em; }
 .clip-line { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.3; font-stretch: 85%; min-height: 1.3em; margin: 0; max-width: none; }
 .transcript { font-size: 1.15rem; line-height: 1.8; margin: 0; }

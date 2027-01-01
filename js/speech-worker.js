@@ -64,7 +64,7 @@ onmessage = async ({ data: { id, type, audio } }) => {
       postMessage({ id, type: "done" });
     } else if (type === "listen") { // sound checks only, no speech model
       const sound = loudness(audio);
-      postMessage({ id, type: "done", result: { regions: speechRegions(sound), hums: steadySounds(audio, sound) } });
+      postMessage({ id, type: "done", result: { regions: speechRegions(sound), hums: steadySounds(audio, sound), noisy: sound.noisy } });
     } else if (type === "transcribe") {
       await load(id);
       const words = await whisper.transcribe(audio, { onProgress: (value) => postMessage({ id, type: "progress", stage: "transcribe", value }) });

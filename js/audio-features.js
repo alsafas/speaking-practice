@@ -23,7 +23,8 @@ export function loudness(audio) {
   const loud = sorted[Math.floor(n * 0.95)] ?? -100;
   // A third of the way up from room noise to speech, but never below a very faint level.
   const threshold = Math.max(-60, quiet + Math.max(6, (loud - quiet) * 0.33));
-  return { db: smooth, threshold, silent: loud < -58 };
+  // Speech in a quiet room is 40 or more above the background. Under 20, noise hides parts of words.
+  return { db: smooth, threshold, silent: loud < -58, noisy: loud - quiet < 20 };
 }
 
 /** Stretches of speech as [start, end] in seconds. Gaps under 0.25 s are joined. */

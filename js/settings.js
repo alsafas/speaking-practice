@@ -7,6 +7,7 @@ import { h, show, button, download, megabytes, toast } from "./ui.js";
 const RESEARCH = [
   ["Hear your own fillers", "In a 2017 study, four students learned to notice their filled pauses and extra “like”s. All four used fewer, and all needed a refresher later. So the app plays you your own clips, and plays recent ones again if your count rises.", "https://pubmed.ncbi.nlm.nih.gov/27766654/", "Study in the Journal of Applied Behavior Analysis"],
   ["Give the same talk again", "Studies of language learners compare repeating a talk with switching topics, and link repetition to more fluent speech. So the app offers a second round.", "https://www.lrdc.pitt.edu/perfettilab/pubpdfs/de%20Jong%20Language%20Learning.pdf", "De Jong and Perfetti, Language Learning"],
+  ["Over-enunciate on purpose", "In a 2013 study, 12 people read sentences in different ways. Listeners in a noisy background understood them best when they were told to over-enunciate, more than when they were told to speak clearly. So that is the tip when many of your words are hard to make out.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5564316/", "Lam and Tjaden, Journal of Speech, Language, and Hearing Research"],
 ];
 
 export async function showSettings() {
